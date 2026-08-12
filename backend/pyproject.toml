@@ -1,0 +1,44 @@
+[project]
+name = "calorie-tracker-backend"
+version = "1.0.0"
+description = "Calorie tracking API built with FastAPI, PostgreSQL and bearer-token auth"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",           # web framework
+    "uvicorn[standard]>=0.32.0",  # dev server
+    "sqlalchemy>=2.0.36",         # ORM
+    "psycopg[binary]>=3.2.0",     # Postgres driver
+    "pydantic>=2.9.0",            # request/response validation (imported directly)
+    "python-dotenv>=1.0.1",       # loads .env into the environment
+    "httpx>=0.27.2",              # HTTP client for the USDA FDC API
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "respx>=0.21.1",  # mocks httpx, so FDC tests never hit the network
+    "ruff>=0.7.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# B008 flags function calls in argument defaults, which is exactly how FastAPI
+# declares Query/Depends parameters.
+"app/routers/*.py" = ["B008"]
