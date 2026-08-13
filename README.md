@@ -8,9 +8,9 @@ Built as a take-home assignment.
 
 ## Where it's at
 
-The backend is done and working: entries, date filtering, daily limits, and food
-autocomplete against the USDA database. Still to do are the admin endpoints, the
-report, the React frontend, and tests on both sides.
+The backend is done, with tests: entries, date filtering, daily limits, food
+autocomplete against the USDA database, admin management of everyone's entries,
+and the weekly report. The React frontend is still to come.
 
 ## Stack
 
@@ -39,6 +39,7 @@ Or from a terminal:
 curl -H "Authorization: Bearer user-token-alice" localhost:8000/api/entries
 ```
 
+`make test-backend` runs the tests, which need the database container up.
 `make help` lists everything else.
 
 ## Logging in

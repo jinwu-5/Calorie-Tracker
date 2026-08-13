@@ -3,7 +3,23 @@
 FastAPI and PostgreSQL backend for a calorie tracking app. Users log what they
 ate and the API tracks it against a daily limit.
 
-Not built yet: the admin endpoints, the reporting screen, and the test suite.
+Not built yet: the React frontend.
+
+## Tests
+
+```bash
+make test-backend
+```
+
+103 tests covering auth, ownership, validation, date filtering, the calorie
+limit, admin authorization, the report arithmetic, and the FDC client. They run
+against a real PostgreSQL database (created and dropped per session, one
+transaction rolled back per test), so `make db-up` has to be running first.
+SQLite would be quicker but wouldn't exercise timestamptz, native enums, or the
+CHECK constraints.
+
+Network calls to FDC are mocked with respx, so the suite never touches the real
+API.
 
 ## Running it
 
@@ -96,6 +112,12 @@ change. When the lookup fails the endpoint still returns 200 with
 | PATCH | `/api/entries/{id}` | Partial update |
 | DELETE | `/api/entries/{id}` | |
 | GET | `/api/foods/search` | Autocomplete via FDC |
+| GET | `/api/admin/users` | Admin only |
+| GET | `/api/admin/entries` | Everyone's entries, paginated |
+| POST | `/api/admin/entries` | Add on behalf of a user |
+| PATCH | `/api/admin/entries/{id}` | |
+| DELETE | `/api/admin/entries/{id}` | |
+| GET | `/api/admin/report` | This week vs last week |
 
 `GET /api/entries` takes `date_from` and `date_to` as `YYYY-MM-DD`. Both are
 inclusive and either can be left off. Passing a `date_from` later than `date_to`

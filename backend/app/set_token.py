@@ -16,6 +16,20 @@ from app.database import SessionLocal
 from app.models import User
 
 
+def normalize_new_token(raw: str | None) -> str:
+    """Decide what to store. Generates a token when none was given.
+
+    auth.py strips the incoming token before looking it up, so storing a blank
+    or padded value would lock the user out with nothing able to authenticate.
+    """
+    if raw is None:
+        return secrets.token_urlsafe(32)
+    token = raw.strip()
+    if not token:
+        raise ValueError("Token must not be blank.")
+    return token
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("email", nargs="?", help="Email of the user to update")
@@ -39,15 +53,11 @@ def main() -> int:
                 print(f"  {known.email}", file=sys.stderr)
             return 1
 
-        if args.token is None:
-            new_token = secrets.token_urlsafe(32)
-        else:
-            # auth.py strips the incoming token, so a blank or padded value
-            # here would lock the user out with no way to authenticate.
-            new_token = args.token.strip()
-            if not new_token:
-                print("Token must not be blank.", file=sys.stderr)
-                return 1
+        try:
+            new_token = normalize_new_token(args.token)
+        except ValueError as exc:
+            print(exc, file=sys.stderr)
+            return 1
 
         # api_token is unique; a clearer message than an IntegrityError.
         clash = db.query(User).filter(User.api_token == new_token, User.id != user.id).first()
