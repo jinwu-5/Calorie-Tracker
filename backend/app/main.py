@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import CORS_ORIGINS
 from app.database import init_db
-from app.routers import entries, foods, users
+from app.routers import admin, entries, foods, users
 
 logging.basicConfig(level=logging.INFO)
 
@@ -53,7 +53,7 @@ async def validation_exception_handler(
             }
         )
     return JSONResponse(
-        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         content={"detail": "Validation failed", "errors": errors},
     )
 
@@ -61,6 +61,7 @@ async def validation_exception_handler(
 app.include_router(users.router)
 app.include_router(entries.router)
 app.include_router(foods.router)
+app.include_router(admin.router)
 
 
 @app.get("/health", tags=["meta"])

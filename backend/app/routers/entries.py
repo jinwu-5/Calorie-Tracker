@@ -36,7 +36,7 @@ def list_my_entries(
     """The caller's entries, newest first, with per-day calorie totals."""
     if date_from and date_to and date_from > date_to:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="'date_from' must be on or before 'date_to'",
         )
 

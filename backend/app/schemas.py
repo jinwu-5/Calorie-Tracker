@@ -97,6 +97,48 @@ class FoodEntryListResponse(BaseModel):
     daily_calorie_limit: int
 
 
+class FoodEntryWithUser(FoodEntryRead):
+    """Admin view of an entry, annotated with its owner."""
+
+    user: UserRead
+
+
+class AdminEntryListResponse(BaseModel):
+    entries: list[FoodEntryWithUser]
+    total: int
+    limit: int
+    offset: int
+
+
+class EntryCountComparison(BaseModel):
+    last_7_days: int
+    previous_7_days: int
+    difference: int
+    percent_change: float | None = Field(
+        default=None, description="null when the previous period had no entries"
+    )
+
+
+class UserAverage(BaseModel):
+    user_id: int
+    user_name: str
+    total_calories: int
+    entry_count: int
+    average_calories_per_day: float
+
+
+class ReportResponse(BaseModel):
+    window_days: int
+    period_start: date
+    period_end: date
+    entry_counts: EntryCountComparison
+    # Both readings of "average calories per user", since the total over a week
+    # is hard to compare against a daily limit.
+    average_calories_per_user: float = Field(description="Total per user across the window")
+    average_calories_per_user_per_day: float = Field(description="Comparable to the daily limit")
+    per_user: list[UserAverage]
+
+
 class FoodSuggestion(BaseModel):
     name: str
     calories: int | None = Field(default=None, description="kcal per 100 g/ml")

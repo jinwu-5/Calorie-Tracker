@@ -11,6 +11,9 @@ load_dotenv()
 MAX_FOOD_NAME_LENGTH = 100
 MAX_CALORIES_PER_ENTRY = 20_000
 
+# The admin report compares this many days against the same number before it.
+REPORT_WINDOW_DAYS = 7
+
 DATABASE_URL = os.getenv(
     "DATABASE_URL", "postgresql+psycopg://calorie:calorie@localhost:55432/calorie_tracker"
 )
