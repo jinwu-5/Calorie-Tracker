@@ -1,0 +1,4 @@
+/* MUI's CssBaseline handles resets; this only removes the default body margin. */
+body {
+  margin: 0;
+}

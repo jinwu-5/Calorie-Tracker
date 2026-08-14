@@ -3,8 +3,11 @@ SHELL := /bin/bash
 
 BACKEND := backend
 FRONTEND := frontend
-PY := $(BACKEND)/.venv/bin/python
 UV := uv
+
+# Vite needs Node ^20.19 or >=22.12. If nvm is installed, switch to the version
+# in frontend/.nvmrc rather than making the caller remember.
+NVM := export NVM_DIR="$$HOME/.nvm"; [ -s "$$NVM_DIR/nvm.sh" ] && . "$$NVM_DIR/nvm.sh" && nvm use >/dev/null 2>&1;
 
 .PHONY: help
 help: ## Show available commands
@@ -22,7 +25,8 @@ install-backend: ## Create the backend venv and install dependencies (incl. dev 
 
 .PHONY: install-frontend
 install-frontend: ## Install frontend dependencies
-	cd $(FRONTEND) && npm install
+	cd $(FRONTEND) && $(NVM) npm install
+	@test -f $(FRONTEND)/.env || (cp $(FRONTEND)/.env.example $(FRONTEND)/.env && echo "Created frontend/.env from .env.example")
 
 # --- Database ---------------------------------------------------------------
 .PHONY: db-up
@@ -60,7 +64,7 @@ backend: ## Run the API on http://localhost:8000
 
 .PHONY: frontend
 frontend: ## Run the UI on http://localhost:5173
-	cd $(FRONTEND) && npm run dev
+	cd $(FRONTEND) && $(NVM) npm run dev
 
 .PHONY: dev
 dev: ## Start the database, then print how to run both apps
@@ -80,7 +84,7 @@ test-backend: ## Run backend tests (requires the Postgres container)
 
 .PHONY: test-frontend
 test-frontend: ## Run frontend tests
-	cd $(FRONTEND) && npm run test -- --run
+	cd $(FRONTEND) && $(NVM) npm run test -- --run
 
 .PHONY: lint
 lint: ## Lint the backend
