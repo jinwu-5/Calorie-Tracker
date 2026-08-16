@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { api, ApiError } from './api'
-import { getToken, setToken as storeToken } from './auth'
+import { clearToken, getToken, setToken as storeToken } from './auth'
 import { CurrentUserContext } from './currentUserContext'
 import type { User } from './types'
 
@@ -13,6 +13,15 @@ export function CurrentUserProvider({ children }: { children: ReactNode }) {
 
   const load = useCallback(() => {
     let cancelled = false
+
+    // Signed out: no request to make.
+    if (!getToken().trim()) {
+      setUser(null)
+      setError(null)
+      setLoading(false)
+      return
+    }
+
     setLoading(true)
     setError(null)
 
@@ -45,9 +54,14 @@ export function CurrentUserProvider({ children }: { children: ReactNode }) {
     setTokenState(next.trim())
   }, [])
 
+  const signOut = useCallback(() => {
+    clearToken()
+    setTokenState('')
+  }, [])
+
   return (
     <CurrentUserContext.Provider
-      value={{ user, loading, error, token, switchAccount, reload: load }}
+      value={{ user, loading, error, token, switchAccount, signOut, reload: load }}
     >
       {children}
     </CurrentUserContext.Provider>

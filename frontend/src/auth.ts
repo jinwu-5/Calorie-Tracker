@@ -31,3 +31,12 @@ export function getToken(): string {
 export function setToken(token: string): void {
   localStorage.setItem(STORAGE_KEY, token.trim())
 }
+
+/**
+ * Sign out. Stores an empty string rather than removing the key: a missing key
+ * falls back to the first demo account, which would sign the user straight
+ * back in.
+ */
+export function clearToken(): void {
+  localStorage.setItem(STORAGE_KEY, '')
+}

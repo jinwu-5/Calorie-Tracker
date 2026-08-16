@@ -76,7 +76,7 @@ def at(day: date, hour: int, minute: int) -> datetime:
 
 
 def entries_for_day(
-    user_id: int, day: date, appetite: float, rng: random.Random
+    user_id: int, day: date, appetite: float, rng: random.Random, cutoff: datetime
 ) -> list[FoodEntry]:
     meals = [
         (rng.choice(BREAKFASTS), 8, 15),
@@ -89,15 +89,22 @@ def entries_for_day(
     # Vary whole days, not just items, so some clearly breach the limit.
     day_factor = rng.uniform(0.8, 1.3)
 
-    return [
-        FoodEntry(
-            user_id=user_id,
-            name=name,
-            calories=max(1, round(calories * appetite * day_factor * rng.uniform(0.9, 1.1))),
-            consumed_at=at(day, hour, minute),
+    entries = []
+    for (name, calories), hour, minute in meals:
+        when = at(day, hour, minute)
+        # Skip meals that have not happened yet. The API rejects a future
+        # consumed_at, so seeded data must not contain one either.
+        if when > cutoff:
+            continue
+        entries.append(
+            FoodEntry(
+                user_id=user_id,
+                name=name,
+                calories=max(1, round(calories * appetite * day_factor * rng.uniform(0.9, 1.1))),
+                consumed_at=when,
+            )
         )
-        for (name, calories), hour, minute in meals
-    ]
+    return entries
 
 
 def main() -> None:
@@ -105,7 +112,8 @@ def main() -> None:
     init_db()
 
     rng = random.Random(20240812)  # fixed, so demo numbers are stable between runs
-    today = datetime.now(APP_TIMEZONE).date()
+    now = datetime.now(UTC)
+    today = now.astimezone(APP_TIMEZONE).date()
     db = SessionLocal()
 
     try:
@@ -128,7 +136,7 @@ def main() -> None:
                 if offset and rng.random() < 0.15:
                     continue
                 day = today - timedelta(days=offset)
-                db.add_all(entries_for_day(user.id, day, spec.appetite, rng))
+                db.add_all(entries_for_day(user.id, day, spec.appetite, rng, now))
 
         db.commit()
 

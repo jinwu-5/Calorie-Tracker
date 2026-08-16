@@ -20,7 +20,7 @@ const NAV = [
 ]
 
 export default function Layout() {
-  const { user, token, switchAccount } = useCurrentUser()
+  const { user, token, switchAccount, signOut } = useCurrentUser()
   const { pathname } = useLocation()
   const accounts = demoAccounts()
 
@@ -57,8 +57,12 @@ export default function Layout() {
             />
           )}
 
-          {/* Switching accounts is how the token gets changed during a demo.
-              No floating label: it would be clipped by the toolbar. */}
+          {/* Swaps the bearer token, so this signs in as a different person
+              rather than granting the current one more access. No floating
+              label: it would be clipped by the toolbar. */}
+          <Typography variant="caption" sx={{ opacity: 0.8 }}>
+            Signed in as
+          </Typography>
           <TextField
             select
             size="small"
@@ -78,6 +82,10 @@ export default function Layout() {
               </MenuItem>
             ))}
           </TextField>
+
+          <Button color="inherit" onClick={signOut}>
+            Sign out
+          </Button>
         </Toolbar>
       </AppBar>
 

@@ -84,8 +84,9 @@ test-backend: ## Run backend tests (requires the Postgres container)
 
 .PHONY: test-frontend
 test-frontend: ## Run frontend tests
-	cd $(FRONTEND) && $(NVM) npm run test -- --run
+	cd $(FRONTEND) && $(NVM) npm test
 
 .PHONY: lint
-lint: ## Lint the backend
+lint: ## Lint both sides
 	cd $(BACKEND) && .venv/bin/ruff check app tests
+	cd $(FRONTEND) && $(NVM) npm run lint

@@ -1,4 +1,5 @@
-import { Alert, Box, CircularProgress, CssBaseline, Typography } from '@mui/material'
+import { Alert, Box, CircularProgress, CssBaseline } from '@mui/material'
+import SignIn from './SignIn'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import type { ReactElement } from 'react'
 import { CurrentUserProvider } from './CurrentUser'
@@ -27,7 +28,7 @@ function RequireAdmin({ children }: { children: ReactElement }) {
 }
 
 function Shell() {
-  const { loading, error, user } = useCurrentUser()
+  const { loading, error, user, switchAccount } = useCurrentUser()
 
   if (loading && !user) {
     return (
@@ -37,22 +38,9 @@ function Shell() {
     )
   }
 
-  // Without a usable token there is nothing to render, not even the nav.
+  // No usable token, so there is nothing to show but the sign-in screen.
   if (!user) {
-    return (
-      <Box sx={{ display: 'grid', placeItems: 'center', minHeight: '100vh', p: 3 }}>
-        <Box sx={{ maxWidth: 460 }}>
-          <Typography variant="h5" gutterBottom>
-            Calorie Tracker
-          </Typography>
-          <Alert severity="error">{error ?? 'Could not sign in.'}</Alert>
-          <Typography variant="body2" sx={{ mt: 2 }} color="text.secondary">
-            Check that the API is running on port 8000 and that the demo data has
-            been seeded with <code>make seed</code>.
-          </Typography>
-        </Box>
-      </Box>
-    )
+    return <SignIn error={error} onSignIn={switchAccount} />
   }
 
   return (

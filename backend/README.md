@@ -3,7 +3,7 @@
 FastAPI and PostgreSQL backend for a calorie tracking app. Users log what they
 ate and the API tracks it against a daily limit.
 
-Not built yet: the React frontend.
+The React frontend that consumes this lives in `../frontend`.
 
 ## Tests
 

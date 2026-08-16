@@ -21,7 +21,7 @@ import { localDayOf } from '../dates'
 import type { EntryList, FoodEntry } from '../types'
 
 export default function EntriesPage() {
-  const { user } = useCurrentUser()
+  const { user, token } = useCurrentUser()
   const [data, setData] = useState<EntryList | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -45,7 +45,10 @@ export default function EntriesPage() {
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
-  }, [range.from, range.to, invalidRange])
+    // `token` is not read here because the api client picks it up itself, but
+    // the response depends on it: switching accounts must refetch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [range.from, range.to, invalidRange, token])
 
   useEffect(load, [load])
 

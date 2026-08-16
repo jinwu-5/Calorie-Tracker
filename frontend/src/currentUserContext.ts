@@ -7,6 +7,7 @@ export type CurrentUserValue = {
   error: string | null
   token: string
   switchAccount: (token: string) => void
+  signOut: () => void
   reload: () => void
 }
 
